@@ -51,15 +51,17 @@ check(await ev(`document.querySelector('.subtabs a[aria-current="page"]')?.textC
 check(await ev(`document.querySelector('#tabs a[aria-current="page"]')?.textContent.includes("Jugadores")`), "pestaña de abajo: Jugadores");
 const all = await names();
 check(all.length === 7 && all[0] === "Àlex Martí" && all[6] === "Toni Serra", "7 socios en orden alfabético", JSON.stringify(all));
-check((await ev(`document.getElementById("soCount").textContent`)) === "7 de 7 socios · 1 no quiere información", "recuento con quien no quiere información");
+check((await ev(`document.getElementById("soCount").textContent`)) === "7 de 7 socios · 2 sin permiso", "recuento con quien no ha dado (o ha quitado) su permiso");
 check((await ev(`document.documentElement.scrollWidth`)) <= 375, "sin scroll lateral a 375 px");
 const chips = await ev(`[...document.querySelectorAll(".filters .chip")].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })`);
 check(chips.length === 14 && chips.every(([w, h]) => h >= 44 && w >= 40), `14 chips de filtro de 44 px de alto (el más estrecho ${Math.min(...chips.map((c) => c[0]))} px)`);
 
 // Quien no quiere información
 const pau = await ev(`(() => { const li = ${cardOf("Pau Roca")}; return { out: li.classList.contains("is-out"), wa: !!li.querySelector(".btn-wa"), baja: !!li.querySelector("[data-baja]"), tel: li.querySelector('a[href^="tel:"]')?.getAttribute("href"), txt: li.querySelector(".socio-out")?.textContent }; })()`);
-check(pau.out && !pau.wa && !pau.tel && !pau.baja && /No quiere información/.test(pau.txt ?? ""), "Pau (BAJA): marcado, sin WhatsApp, sin llamar y sin «Dar de baja»", JSON.stringify(pau));
-check(await ev(`!document.getElementById("soRobinson").hidden && /Lista Robinson.*consentimiento expreso.*LOPDGDD, art\\. 23\\.4/.test(document.getElementById("soRobinson").textContent)`), "recordatorio de la Lista Robinson junto al mensaje");
+check(pau.out && !pau.wa && !pau.tel && !pau.baja && /^Quitó su permiso el /.test(pau.txt ?? ""), "Pau (quitó el permiso): marcado, sin WhatsApp, sin llamar y sin «Dar de baja»", JSON.stringify(pau));
+const alex = await ev(`(() => { const li = ${cardOf("Àlex Martí")}; return { wa: !!li.querySelector(".btn-wa"), tel: !!li.querySelector('a[href^="tel:"]'), txt: li.querySelector(".socio-out")?.textContent }; })()`);
+check(!alex.wa && !alex.tel && /^Sin permiso/.test(alex.txt ?? ""), "Àlex (nunca dio el permiso): «Sin permiso», sin WhatsApp ni llamar", JSON.stringify(alex));
+check((await ev(`document.getElementById("soNote").textContent`)) === "Solo aparecen con WhatsApp los socios que han dado su permiso." && !(await ev(`/Robinson/.test(document.body.textContent)`)), "aviso del permiso junto al mensaje (ya sin la Lista Robinson)");
 
 // WhatsApp y llamar
 const laura = await ev(`(() => { const li = ${cardOf("Laura Gil")}; return { wa: li.querySelector(".btn-wa")?.href, tel: li.querySelector('a[href^="tel:"]')?.getAttribute("href"), av: li.querySelector(".socio-av").textContent, lvl: li.querySelector(".lvl").textContent }; })()`);

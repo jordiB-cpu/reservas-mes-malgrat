@@ -1,7 +1,7 @@
 // Backend real: Supabase. Quién puede ver/tocar la agenda lo decide la base
 // de datos (RLS, court_staff() en supabase/schema.sql), no la web.
 import { createClient } from "@supabase/supabase-js";
-import { NO_SOCIOS } from "../socios.js";
+import { NO_CONSENT, NO_SOCIOS } from "../socios.js";
 
 const COLS = "id, court_id, starts_at, ends_at, kind, player_id, name, phone, notes, paid, series_id, created_by, created_at";
 // Quién juega (supabase/jugadores-reserva.sql). Si Jordi aún no lo ha
@@ -11,8 +11,10 @@ const missingPlayers = (msg) => /(\.|')(players|group_id)\b/.test(msg) && /does 
 // Socios: se dan de alta en la tienda. Sus columnas en profiles las crea
 // tienda-mes-malgrat/supabase/socios-jugadores.sql (lo pega Jordi). Sin
 // ese SQL, la pestaña lo dice y el resto de la app sigue igual.
-const SOCIO_COLS = "id, first_name, last_name, full_name, phone, level, availability, info_opt_out, info_opt_out_at, info_opt_out_source, socio_since";
+// El permiso (info_consent_at) lo añade socios-consentimiento.sql (01/12/2026).
+const SOCIO_COLS = "id, first_name, last_name, full_name, phone, level, availability, info_opt_out, info_opt_out_at, info_opt_out_source, info_consent_at, socio_since";
 const missingSocios = (msg) => /(socio_since|first_name|last_name|availability|info_opt_out|level)\b/.test(msg) && /does not exist|schema cache/i.test(msg);
+const missingConsent = (msg) => /info_consent_at/.test(msg) && /does not exist|schema cache/i.test(msg);
 
 function friendly(msg) {
   if (missingPlayers(msg)) return "Los jugadores aún no se pueden guardar: falta activarlos en la base de datos (lo hace Jordi).";
@@ -137,6 +139,7 @@ export function createSupabaseBackend(url, key) {
     // ---- Socios (solo el admin los ve todos: RLS de profiles) ----
     async socios() {
       const r = await sb.from("profiles").select(SOCIO_COLS).not("socio_since", "is", null);
+      if (r.error && missingConsent(r.error.message)) throw new Error(NO_CONSENT);
       if (r.error && missingSocios(r.error.message)) throw new Error(NO_SOCIOS);
       return unwrap(r);
     },

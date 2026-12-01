@@ -525,4 +525,4 @@ ul { padding: 0; list-style: none; }
   .filter-chips.slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .subtabs { max-width: none; }
 }
-.so-robinson { margin: 0 0 10px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--cal-2); color: var(--ink); font-weight: 600; }
+.so-note { margin: 0 0 10px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--cal-2); color: var(--ink); font-weight: 600; }

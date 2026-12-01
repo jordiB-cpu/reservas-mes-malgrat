@@ -14,7 +14,7 @@ const noSociosSql = () => {
 const demoSocios = () => {
   const s = (first_name, last_name, phone, level, availability, extra = {}) => ({
     id: crypto.randomUUID(), first_name, last_name, full_name: `${first_name} ${last_name}`, phone, level, availability,
-    info_opt_out: false, info_opt_out_at: null, info_opt_out_source: null, socio_since: new Date().toISOString(), ...extra,
+    info_opt_out: false, info_opt_out_at: null, info_opt_out_source: null, info_consent_at: new Date().toISOString(), socio_since: new Date().toISOString(), ...extra,
   });
   return [
     s("Juan", "Pérez", "600111222", "B", ["lun-tarde", "mie-tarde", "sab-manana"]),
@@ -23,7 +23,7 @@ const demoSocios = () => {
     s("Pau", "Roca", "633444555", "B", ["vie-tarde", "vie-noche", "sab-mediodia"], { info_opt_out: true, info_opt_out_at: new Date().toISOString(), info_opt_out_source: "club" }),
     s("Toni", "Serra", "644555666", "A", ["lun-noche", "mar-noche", "mie-noche", "jue-noche", "vie-noche", "sab-noche", "dom-noche"]),
     s("Núria", "Vidal", "655666777", "C", ["sab-manana", "dom-manana"]),
-    s("Àlex", "Martí", "666777888", "B", []),
+    s("Àlex", "Martí", "666777888", "B", [], { info_opt_out: true, info_consent_at: null }), // nunca dio el permiso
   ];
 };
 
@@ -219,7 +219,8 @@ export function createDemoBackend() {
     async socios() {
       if (noSociosSql()) throw new Error(NO_SOCIOS);
       const s = load();
-      if (!s.socios) {
+      // Demos guardadas antes del permiso (sin info_consent_at): se rehacen.
+      if (!s.socios || !s.socios.every((x) => "info_consent_at" in x)) {
         s.socios = demoSocios();
         save(s);
       }
@@ -228,7 +229,13 @@ export function createDemoBackend() {
     async setInfoOptOut(id, value) {
       const s = load();
       const x = s.socios?.find((y) => y.id === id);
-      if (x && x.info_opt_out !== value) Object.assign(x, { info_opt_out: value, info_opt_out_at: new Date().toISOString(), info_opt_out_source: "club" });
+      if (x && x.info_opt_out !== value) {
+        // Como la base de datos: el club no puede dar el permiso por nadie;
+        // solo deshacer su propia baja en los 10 minutos siguientes.
+        const undo = x.info_opt_out_source === "club" && Date.now() - Date.parse(x.info_opt_out_at) < 10 * 60e3 && x.info_consent_at;
+        if (!value && !undo) throw new Error("Solo el socio puede dar su permiso, desde Mi cuenta de la tienda");
+        Object.assign(x, { info_opt_out: value, info_opt_out_at: new Date().toISOString(), info_opt_out_source: "club" });
+      }
       save(s);
       return wait();
     },

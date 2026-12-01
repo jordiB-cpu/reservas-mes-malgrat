@@ -1,8 +1,8 @@
 import { api } from "../data/index.js";
 import { $, esc, icon, initials, toast, waLink, waNumber } from "../ui.js";
 import {
-  DAYS, DEFAULT_TEMPLATE, LEVELS, NO_SOCIOS, ROBINSON_NOTE, SLOTS,
-  availabilityText, broadcastPhones, contactActions, fillTemplate, filterSocios, needsRobinson, socioName, sortSocios,
+  DAYS, DEFAULT_TEMPLATE, LEVELS, NO_SOCIOS, PERMISO_NOTE, SLOTS,
+  availabilityText, broadcastPhones, contactActions, fillTemplate, filterSocios, hasPermission, permissionText, socioName, sortSocios,
 } from "../socios.js";
 
 const TPL_KEY = "reservas-socios-plantilla";
@@ -45,7 +45,7 @@ export async function renderSocios(view) {
       <div class="row"><button type="button" class="btn btn-small" id="soReset">Restaurar mensaje</button></div>
       <p class="muted small">Al llamar: di que llamas del Padel Mes Malgrat y para qué, y que puede pedir no recibir más llamadas.</p>
     </details>
-    <p class="so-robinson small" id="soRobinson" role="note">${esc(ROBINSON_NOTE)}</p>
+    <p class="so-note small" id="soNote" role="note">${esc(PERMISO_NOTE)}</p>
     <button type="button" class="btn btn-block" id="soCopy">${icon("copy")} <span>Copiar teléfonos</span></button>
     <ul class="solist" id="solist"><li class="empty">Cargando socios…</li></ul>
   </section>`;
@@ -63,14 +63,13 @@ export async function renderSocios(view) {
     const filtering = state.levels.length || state.day || state.slot || state.q;
     $("#soClear", view).hidden = !filtering;
     const shown = sortSocios(filterSocios(all, state));
-    const out = shown.filter((s) => s.info_opt_out).length;
+    const out = shown.filter((s) => !hasPermission(s)).length;
     const { phones } = broadcastPhones(shown);
-    $("#soCount", view).textContent = failed ? "" : `${shown.length} de ${all.length} ${all.length === 1 ? "socio" : "socios"}${out ? ` · ${out} no ${out === 1 ? "quiere" : "quieren"} información` : ""}`;
+    $("#soCount", view).textContent = failed ? "" : `${shown.length} de ${all.length} ${all.length === 1 ? "socio" : "socios"}${out ? ` · ${out} sin permiso` : ""}`;
     const copy = $("#soCopy", view);
     copy.querySelector("span").textContent = `Copiar teléfonos (${phones.length})`;
     copy.disabled = !phones.length;
     // Se ve mientras haya en la lista alguien sin consentimiento expreso (hoy, todos).
-    $("#soRobinson", view).hidden = !failed && !!all.length && !shown.some(needsRobinson);
     if (failed) return void (list.innerHTML = `<li class="empty">${esc(failed)}</li>`);
     if (!all.length) return void (list.innerHTML = `<li class="empty">Aún no hay socios. Se dan de alta en la tienda, en «Hazte socio»: <a href="${STORE_SIGNUP}" target="_blank" rel="noopener">abrir el alta</a>.</li>`);
     list.innerHTML = shown.length ? shown.map(card).join("") : `<li class="empty">Nadie coincide con estos filtros.</li>`;
@@ -81,15 +80,15 @@ export async function renderSocios(view) {
     const n = waNumber(s.phone);
     const can = contactActions(s); // quien no quiere información: ni WhatsApp ni llamar
     const wa = can.wa ? waLink(s.phone, fillTemplate(tplBox.value, s)) : null;
-    const since = s.info_opt_out_at ? ` desde el ${new Date(s.info_opt_out_at).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}` : "";
-    return `<li class="socio${s.info_opt_out ? " is-out" : ""}" data-id="${esc(s.id)}">
+    const state = permissionText(s); // «Sin permiso» o «Quitó su permiso el…»
+    return `<li class="socio${state ? " is-out" : ""}" data-id="${esc(s.id)}">
       <div class="socio-top">
         <span class="avatar" aria-hidden="true">${esc(initials(name))}</span>
         <span class="socio-main"><strong>${esc(name)}</strong><span>${esc(s.phone || "Sin teléfono")}</span></span>
         <span class="lvl" ${s.level ? `aria-label="Nivel ${s.level}"` : 'aria-label="Sin nivel"'}>${s.level ? esc(s.level) : "–"}</span>
       </div>
       <p class="socio-av">${esc(availabilityText(s.availability))}</p>
-      ${s.info_opt_out ? `<p class="socio-out">No quiere información${since}: ni WhatsApp ni llamadas de partidos.</p>` : ""}
+      ${state ? `<p class="socio-out">${esc(state)}</p>` : ""}
       <div class="socio-actions">
         ${wa ? `<a class="btn btn-small btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${icon("chat")} WhatsApp</a>` : ""}
         ${can.call ? `<a class="btn btn-small" href="tel:+${n}">${icon("phone")} Llamar</a>` : ""}

@@ -5,6 +5,7 @@
 import { norm, waNumber } from "./ui.js";
 
 export const NO_SOCIOS = "La base de socios aún no está activada: falta pegar socios-jugadores.sql en Supabase (lo hace Jordi).";
+export const NO_CONSENT = "Falta activar el permiso de los socios: pegar socios-consentimiento.sql en Supabase (lo hace Jordi).";
 export const LEVELS = ["A", "B", "C"]; // A es el mejor
 export const DAYS = [
   { id: "lun", chip: "L", label: "Lun", long: "lunes" },
@@ -64,29 +65,35 @@ export function ensureBaja(text) {
 }
 export const fillTemplate = (tpl, s) => ensureBaja(String(tpl ?? "").replaceAll("{nombre}", firstName(s)));
 
-/* Botones de cada socio. Quien no quiere información (respondió BAJA o se
-   opuso en la tienda): ni WhatsApp ni llamar, y ya está dado de baja. */
-export function contactActions(s) {
-  const phone = !!waNumber(s.phone);
-  return { wa: !s.info_opt_out && phone, call: !s.info_opt_out && phone, baja: !s.info_opt_out };
+/* Permiso para recibir información (decisión de Jordi, 01/12/2026): el socio
+   marca «Quiero recibir…» en la tienda (sin marcar de serie) o lo enciende
+   en Mi cuenta. Con permiso = tiene fecha de permiso y no lo ha quitado.
+   Una cuenta de antes sin fecha de permiso cuenta como «sin permiso». */
+export const hasPermission = (s) => !s?.info_opt_out && !!s?.info_consent_at;
+export const PERMISO_NOTE = "Solo aparecen con WhatsApp los socios que han dado su permiso.";
+export function permissionText(s) {
+  if (hasPermission(s)) return "";
+  if (s.info_consent_at && s.info_opt_out_at) {
+    return `Quitó su permiso el ${new Date(s.info_opt_out_at).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}: ni WhatsApp ni llamadas.`;
+  }
+  return "Sin permiso: no ha dado su permiso para WhatsApp ni llamadas.";
 }
 
-/* Lista Robinson: antes de hacer publicidad o llamar, se consulta salvo que
-   la persona haya dado su consentimiento expreso (LOPDGDD art. 23.4). Hoy el
-   alta es con casilla de oposición, así que nadie lo tiene. Si Jordi pasa a
-   una casilla de consentimiento sin marcar (CONSENTIMIENTO_EXPRESO en
-   tienda-mes-malgrat/src/data/socios.js), cada socio traerá
-   consentimiento_expreso = true y aquí dejará de pedirse la consulta. */
-export const ROBINSON_NOTE = "Lista Robinson: antes de hacer publicidad o llamar a quien no ha dado su consentimiento expreso, hay que consultarla (LOPDGDD, art. 23.4).";
-export const needsRobinson = (s) => s?.consentimiento_expreso !== true;
+/* Botones de cada socio: WhatsApp y llamar solo con permiso; «Dar de baja»
+   (respondió BAJA) solo si hay un permiso que quitar. */
+export function contactActions(s) {
+  const ok = hasPermission(s);
+  const phone = !!waNumber(s.phone);
+  return { wa: ok && phone, call: ok && phone, baja: ok };
+}
 
-/* Teléfonos para una lista de difusión: solo quien recibe información y
-   tiene un número válido, en formato internacional (+34…). */
+/* Teléfonos para una lista de difusión: solo quien dio permiso y tiene un
+   número válido, en formato internacional (+34…). noInfo = sin permiso. */
 export function broadcastPhones(list) {
   const phones = [];
   let noInfo = 0, noPhone = 0;
   for (const s of list) {
-    if (s.info_opt_out) { noInfo++; continue; }
+    if (!hasPermission(s)) { noInfo++; continue; }
     const n = waNumber(s.phone);
     if (!n) { noPhone++; continue; }
     if (!phones.includes(`+${n}`)) phones.push(`+${n}`);

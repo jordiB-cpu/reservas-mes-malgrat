@@ -27,13 +27,14 @@ las cuentas con rol `admin` (Mily y Jordi), con la misma cuenta que la tienda.
 - **Semana**: parrilla de 7 días en el ordenador; en el móvil, lista por día con su ocupación.
 - **Jugadores → Socios** (`#/jugadores`, 01/12/2026): los socios que se dan de alta en la tienda
   («Hazte socio»), con nivel A/B/C y disponibilidad. Filtros por nivel, día y franja, y buscador.
-  Cada socio: WhatsApp (mensaje editable con `{nombre}`; la frase de BAJA se añade sola si falta),
-  llamar y «Dar de baja» (cuando responde BAJA; se puede deshacer al momento). Quien no quiere
-  información sale sin WhatsApp ni llamar. Debajo del mensaje, el recordatorio de la Lista Robinson
-  (LOPDGDD art. 23.4; `needsRobinson()` en `src/socios.js`). «Copiar teléfonos»
-  copia los de la lista filtrada en formato +34, sin quien no quiere información. Solo lo ven los
-  admins (RLS de `profiles`). Las columnas las crea `tienda-mes-malgrat/supabase/socios-jugadores.sql`;
-  sin ese SQL la pestaña lo avisa y lo demás sigue igual. Demo sin el SQL:
+  **WhatsApp y llamar solo para quien dio su permiso** en la tienda (casilla «Quiero recibir…» o
+  Mi cuenta; `hasPermission()` en `src/socios.js`); el resto sale «Sin permiso» o «Quitó su permiso».
+  Mensaje editable con `{nombre}` (la frase de BAJA se añade sola si falta). «Dar de baja» (cuando
+  responde BAJA) quita el permiso y se puede deshacer en 10 minutos; después, solo el socio puede
+  volver a darlo (lo impide la base de datos). «Copiar teléfonos» copia los de la lista filtrada con
+  permiso, en formato +34. Solo lo ven los admins (RLS de `profiles`). Las columnas las crean
+  `tienda-mes-malgrat/supabase/socios-jugadores.sql` y `socios-consentimiento.sql`; sin ellos la
+  pestaña lo avisa y lo demás sigue igual. Demo sin el SQL:
   `localStorage.setItem("reservas-demo-sin-socios", "1")`. Prueba: `npm run test:socios`.
 - **Jugadores → Agenda** (`#/jugadores/agenda`): agenda con buscador; cada ficha tiene llamar, WhatsApp y su historial (próximas, anteriores y sin pagar).
 - **Ajustes**: nombre y estado de cada pista, horario y duración habitual de cada tipo.
