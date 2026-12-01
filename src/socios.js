@@ -64,6 +64,22 @@ export function ensureBaja(text) {
 }
 export const fillTemplate = (tpl, s) => ensureBaja(String(tpl ?? "").replaceAll("{nombre}", firstName(s)));
 
+/* Botones de cada socio. Quien no quiere información (respondió BAJA o se
+   opuso en la tienda): ni WhatsApp ni llamar, y ya está dado de baja. */
+export function contactActions(s) {
+  const phone = !!waNumber(s.phone);
+  return { wa: !s.info_opt_out && phone, call: !s.info_opt_out && phone, baja: !s.info_opt_out };
+}
+
+/* Lista Robinson: antes de hacer publicidad o llamar, se consulta salvo que
+   la persona haya dado su consentimiento expreso (LOPDGDD art. 23.4). Hoy el
+   alta es con casilla de oposición, así que nadie lo tiene. Si Jordi pasa a
+   una casilla de consentimiento sin marcar (CONSENTIMIENTO_EXPRESO en
+   tienda-mes-malgrat/src/data/socios.js), cada socio traerá
+   consentimiento_expreso = true y aquí dejará de pedirse la consulta. */
+export const ROBINSON_NOTE = "Lista Robinson: antes de hacer publicidad o llamar a quien no ha dado su consentimiento expreso, hay que consultarla (LOPDGDD, art. 23.4).";
+export const needsRobinson = (s) => s?.consentimiento_expreso !== true;
+
 /* Teléfonos para una lista de difusión: solo quien recibe información y
    tiene un número válido, en formato internacional (+34…). */
 export function broadcastPhones(list) {

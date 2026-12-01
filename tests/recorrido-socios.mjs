@@ -58,7 +58,8 @@ check(chips.length === 14 && chips.every(([w, h]) => h >= 44 && w >= 40), `14 ch
 
 // Quien no quiere información
 const pau = await ev(`(() => { const li = ${cardOf("Pau Roca")}; return { out: li.classList.contains("is-out"), wa: !!li.querySelector(".btn-wa"), baja: !!li.querySelector("[data-baja]"), tel: li.querySelector('a[href^="tel:"]')?.getAttribute("href"), txt: li.querySelector(".socio-out")?.textContent }; })()`);
-check(pau.out && !pau.wa && !pau.baja && /No quiere información/.test(pau.txt ?? ""), "Pau (BAJA): marcado, sin WhatsApp ni «Dar de baja»", JSON.stringify(pau));
+check(pau.out && !pau.wa && !pau.tel && !pau.baja && /No quiere información/.test(pau.txt ?? ""), "Pau (BAJA): marcado, sin WhatsApp, sin llamar y sin «Dar de baja»", JSON.stringify(pau));
+check(await ev(`!document.getElementById("soRobinson").hidden && /Lista Robinson.*consentimiento expreso.*LOPDGDD, art\\. 23\\.4/.test(document.getElementById("soRobinson").textContent)`), "recordatorio de la Lista Robinson junto al mensaje");
 
 // WhatsApp y llamar
 const laura = await ev(`(() => { const li = ${cardOf("Laura Gil")}; return { wa: li.querySelector(".btn-wa")?.href, tel: li.querySelector('a[href^="tel:"]')?.getAttribute("href"), av: li.querySelector(".socio-av").textContent, lvl: li.querySelector(".lvl").textContent }; })()`);

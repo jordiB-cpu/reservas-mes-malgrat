@@ -1,6 +1,7 @@
 // Prueba de la lista de socios (sin navegador).   →   npm run test:socios
 import {
-  DEFAULT_TEMPLATE, availabilityText, broadcastPhones, ensureBaja, fillTemplate, filterSocios, firstName, socioName, sortSocios,
+  DEFAULT_TEMPLATE, ROBINSON_NOTE, availabilityText, broadcastPhones, contactActions, ensureBaja, fillTemplate, filterSocios, firstName,
+  needsRobinson, socioName, sortSocios,
 } from "../src/socios.js";
 
 let failed = 0;
@@ -53,6 +54,16 @@ eq("si alguien borra la frase de BAJA, vuelve", fillTemplate("Hola {nombre}, ma�
 eq("BAJA ya está (con otras palabras): no se repite", ensureBaja("Responde BAJA si no quieres más"), "Responde BAJA si no quieres más");
 eq("mensaje vacío: solo la frase de BAJA", ensureBaja("  "), "Si no quieres recibir más información, responde BAJA");
 eq("{nombre} varias veces", fillTemplate("{nombre}, ¿vienes? {nombre}!", ona).startsWith("Ona, ¿vienes? Ona!"), true);
+
+// Botones de cada socio: quien no quiere información, ni WhatsApp ni llamar
+eq("socio que recibe información: WhatsApp, llamar y dar de baja", contactActions(laia), { wa: true, call: true, baja: true });
+eq("socio que respondió BAJA: sin WhatsApp, sin llamar y sin «Dar de baja»", contactActions(pau), { wa: false, call: false, baja: false });
+eq("teléfono que no vale: ni WhatsApp ni llamar, pero sí dar de baja", contactActions(marc), { wa: false, call: false, baja: true });
+
+// Lista Robinson (LOPDGDD art. 23.4): hace falta salvo consentimiento expreso
+eq("sin consentimiento expreso (todos hoy): consultar la Lista Robinson", needsRobinson(laia), true);
+eq("con consentimiento expreso (si Jordi cambia la casilla): no hace falta", needsRobinson({ ...laia, consentimiento_expreso: true }), false);
+eq("recordatorio con la norma", /Lista Robinson/.test(ROBINSON_NOTE) && /consentimiento expreso/.test(ROBINSON_NOTE) && /LOPDGDD, art\. 23\.4/.test(ROBINSON_NOTE), true);
 
 // Copiar teléfonos para una lista de difusión
 eq("copiar teléfonos: sin los que no quieren información ni los números malos",

@@ -28,7 +28,9 @@ las cuentas con rol `admin` (Mily y Jordi), con la misma cuenta que la tienda.
 - **Jugadores → Socios** (`#/jugadores`, 01/12/2026): los socios que se dan de alta en la tienda
   («Hazte socio»), con nivel A/B/C y disponibilidad. Filtros por nivel, día y franja, y buscador.
   Cada socio: WhatsApp (mensaje editable con `{nombre}`; la frase de BAJA se añade sola si falta),
-  llamar y «Dar de baja» (cuando responde BAJA; se puede deshacer al momento). «Copiar teléfonos»
+  llamar y «Dar de baja» (cuando responde BAJA; se puede deshacer al momento). Quien no quiere
+  información sale sin WhatsApp ni llamar. Debajo del mensaje, el recordatorio de la Lista Robinson
+  (LOPDGDD art. 23.4; `needsRobinson()` en `src/socios.js`). «Copiar teléfonos»
   copia los de la lista filtrada en formato +34, sin quien no quiere información. Solo lo ven los
   admins (RLS de `profiles`). Las columnas las crea `tienda-mes-malgrat/supabase/socios-jugadores.sql`;
   sin ese SQL la pestaña lo avisa y lo demás sigue igual. Demo sin el SQL:
