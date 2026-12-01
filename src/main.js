@@ -9,6 +9,7 @@ import { today } from "./time.js";
 import { renderDay } from "./views/day.js";
 import { renderWeek } from "./views/week.js";
 import { renderPlayers } from "./views/players.js";
+import { renderSocios } from "./views/socios.js";
 import { renderSettings } from "./views/settings.js";
 import { renderLogin, renderNoAccess } from "./views/login.js";
 
@@ -33,7 +34,9 @@ async function route() {
   const h = location.hash;
   const day = h.match(/^#\/dia\/(\d{4}-\d{2}-\d{2})$/);
   const week = h.match(/^#\/semana\/(\d{4}-\d{2}-\d{2})$/);
-  const players = h.match(/^#\/jugadores(?:\/([\w-]+))?$/);
+  // Jugadores: #/jugadores = Socios (alta en la tienda); #/jugadores/agenda[/id] = la agenda de siempre.
+  const players = h.match(/^#\/jugadores(?:\/agenda(?:\/([\w-]+))?)?$/);
+  const agenda = players && h.startsWith("#/jugadores/agenda");
   const settings = h === "#/ajustes";
   if (!day && !week && !players && !settings) return void (location.hash = `#/dia/${today()}`);
   if (day) lastDay = day[1];
@@ -46,7 +49,8 @@ async function route() {
     try {
       if (day) cleanup = await renderDay(view, app, day[1]);
       else if (week) await renderWeek(view, app, week[1]);
-      else if (players) await renderPlayers(view, app, players[1]);
+      else if (agenda) await renderPlayers(view, app, players[1]);
+      else if (players) await renderSocios(view, app);
       else await renderSettings(view, app, reloadConfig);
     } catch (e) {
       console.error(e);

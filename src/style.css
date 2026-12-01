@@ -476,3 +476,52 @@ ul { padding: 0; list-style: none; }
   .bk > .by ~ .bk-pl { top: 25px; }
   .at-add { grid-template-columns: minmax(0, 1fr) 7.2em 48px; }
 }
+
+/* ---------- Jugadores → Socios (alta en la tienda) ----------
+   Ver docs/socios-jugadores-diseno.md (carpeta del club). */
+.subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 14px; border-radius: var(--pill); background: var(--cal-2); max-width: 360px; }
+.subtabs a { display: grid; place-items: center; min-height: 42px; border-radius: var(--pill); font-weight: 700; font-size: 15px; text-decoration: none; color: var(--ink-2); transition: background-color 0.25s var(--ease), color 0.25s var(--ease); }
+.subtabs a:hover { color: var(--ink); }
+.subtabs a[aria-current="page"] { background: var(--night); color: var(--chalk); }
+
+.filters { display: grid; gap: 10px; margin: 14px 0 6px; }
+.filter-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; }
+.filter-label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-chips .chip { min-height: 44px; justify-content: center; }
+.filter-chips.levels .chip { min-width: 56px; font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+.filter-chips.days { display: grid; grid-template-columns: repeat(7, minmax(0, 44px)); }
+.filter-chips.days .chip { padding: 0; }
+.filter-chips.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 120px)); }
+.filter-chips.slots .chip { padding: 0 6px; font-size: 14px; }
+.so-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.so-bar .muted { margin: 0; }
+
+.so-msg { margin: 6px 0 10px; padding: 0 16px; border-radius: var(--r-sm); background: var(--white); }
+.so-msg summary { display: flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 700; cursor: pointer; }
+.so-msg[open] { padding-bottom: 16px; }
+.so-msg .field, .so-msg p, .so-msg .row { margin-top: 10px; }
+#soCopy { margin-bottom: 14px; }
+
+.solist { display: grid; gap: 8px; }
+.solist .empty { padding: 30px 10px; color: var(--ink-2); text-align: center; }
+.socio { display: grid; gap: 8px; padding: 14px; border-radius: var(--r-sm); background: var(--white); }
+.socio-top { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.socio-main { display: grid; min-width: 0; }
+.socio-main strong { overflow-wrap: anywhere; }
+.socio-main span { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.lvl { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--cal-2); font-family: var(--font-display); font-size: 22px; line-height: 1; }
+.socio-av { font-size: 14px; color: var(--ink-2); }
+.socio-out { font-size: 14px; font-weight: 600; color: var(--alert); padding: 8px 12px; border-radius: 10px; background: rgba(180, 35, 24, 0.08); }
+.socio.is-out .avatar { background: var(--cal-3); color: var(--ink-2); }
+.socio-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.socio-actions .btn-small { min-height: 40px; padding: 0 12px; }
+.socio-actions [data-baja] { margin-left: auto; padding: 0 8px; }
+.socio-actions .icon { width: 18px; height: 18px; }
+
+@media (max-width: 560px) {
+  .filter-row { grid-template-columns: 1fr; gap: 4px; }
+  .filter-chips.days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .filter-chips.slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .subtabs { max-width: none; }
+}

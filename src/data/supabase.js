@@ -1,12 +1,18 @@
 // Backend real: Supabase. Quién puede ver/tocar la agenda lo decide la base
 // de datos (RLS, court_staff() en supabase/schema.sql), no la web.
 import { createClient } from "@supabase/supabase-js";
+import { NO_SOCIOS } from "../socios.js";
 
 const COLS = "id, court_id, starts_at, ends_at, kind, player_id, name, phone, notes, paid, series_id, created_by, created_at";
 // Quién juega (supabase/jugadores-reserva.sql). Si Jordi aún no lo ha
 // aplicado, esas columnas no existen: la app sigue igual, sin jugadores.
 const PLAYER_COLS = "players, group_id";
 const missingPlayers = (msg) => /(\.|')(players|group_id)\b/.test(msg) && /does not exist|schema cache/i.test(msg);
+// Socios: se dan de alta en la tienda. Sus columnas en profiles las crea
+// tienda-mes-malgrat/supabase/socios-jugadores.sql (lo pega Jordi). Sin
+// ese SQL, la pestaña lo dice y el resto de la app sigue igual.
+const SOCIO_COLS = "id, first_name, last_name, full_name, phone, level, availability, info_opt_out, info_opt_out_at, info_opt_out_source, socio_since";
+const missingSocios = (msg) => /(socio_since|first_name|last_name|availability|info_opt_out|level)\b/.test(msg) && /does not exist|schema cache/i.test(msg);
 
 function friendly(msg) {
   if (missingPlayers(msg)) return "Los jugadores aún no se pueden guardar: falta activarlos en la base de datos (lo hace Jordi).";
@@ -126,6 +132,18 @@ export function createSupabaseBackend(url, key) {
       let q = sb.from("court_bookings").select(cols()).is("cancelled_at", null).order("starts_at", { ascending: false }).limit(200);
       q = player.phone ? q.or(`player_id.eq.${player.id},phone.eq.${player.phone}`) : q.eq("player_id", player.id);
       return unwrap(await q);
+    },
+
+    // ---- Socios (solo el admin los ve todos: RLS de profiles) ----
+    async socios() {
+      const r = await sb.from("profiles").select(SOCIO_COLS).not("socio_since", "is", null);
+      if (r.error && missingSocios(r.error.message)) throw new Error(NO_SOCIOS);
+      return unwrap(r);
+    },
+    // Dar de baja (respondió BAJA) o deshacerlo justo después. La fecha y
+    // «club» los pone la base de datos (profiles_before_update).
+    async setInfoOptOut(id, value) {
+      unwrap(await sb.from("profiles").update({ info_opt_out: value }).eq("id", id));
     },
 
     // ---- Ajustes ----

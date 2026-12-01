@@ -1,6 +1,7 @@
 import { api } from "../data/index.js";
 import { KINDS, $, busy, esc, icon, initials, toast, waLink } from "../ui.js";
 import { dayShort, hhmm, local, today } from "../time.js";
+import { jugadoresTabs } from "./socios.js";
 
 const norm = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -13,6 +14,7 @@ export async function renderPlayers(view, app, id) {
       <h1 class="page-title" id="plTitle">Jugadores</h1>
       <button type="button" class="btn btn-primary btn-small" id="newPlayer">${icon("plus")} Nuevo</button>
     </div>
+    ${jugadoresTabs("agenda")}
     <label class="search"><span class="sr">Buscar jugador</span>
       <input type="search" id="plSearch" placeholder="Buscar por nombre o teléfono…" autocomplete="off" />
     </label>

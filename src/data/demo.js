@@ -3,6 +3,29 @@
 // agenda llena. Imita las reglas de la base de datos (sin solapes, series
 // todo o nada) para que la app se comporte igual.
 import { addDays, at, today } from "../time.js";
+import { NO_SOCIOS } from "../socios.js";
+
+// Para probar la pestaña Socios como si faltara socios-jugadores.sql:
+// localStorage.setItem("reservas-demo-sin-socios", "1") y recargar.
+const noSociosSql = () => {
+  try { return localStorage.getItem("reservas-demo-sin-socios") === "1"; } catch { return false; }
+};
+// Socios de ejemplo (inventados, solo en la demo).
+const demoSocios = () => {
+  const s = (first_name, last_name, phone, level, availability, extra = {}) => ({
+    id: crypto.randomUUID(), first_name, last_name, full_name: `${first_name} ${last_name}`, phone, level, availability,
+    info_opt_out: false, info_opt_out_at: null, info_opt_out_source: null, socio_since: new Date().toISOString(), ...extra,
+  });
+  return [
+    s("Juan", "Pérez", "600111222", "B", ["lun-tarde", "mie-tarde", "sab-manana"]),
+    s("Marta", "Soler", "622333444", "A", ["mar-noche", "jue-noche", "dom-manana"]),
+    s("Laura", "Gil", "611222333", "C", ["lun-manana", "mie-manana", "vie-manana"]),
+    s("Pau", "Roca", "633444555", "B", ["vie-tarde", "vie-noche", "sab-mediodia"], { info_opt_out: true, info_opt_out_at: new Date().toISOString(), info_opt_out_source: "club" }),
+    s("Toni", "Serra", "644555666", "A", ["lun-noche", "mar-noche", "mie-noche", "jue-noche", "vie-noche", "sab-noche", "dom-noche"]),
+    s("Núria", "Vidal", "655666777", "C", ["sab-manana", "dom-manana"]),
+    s("Àlex", "Martí", "666777888", "B", []),
+  ];
+};
 
 const KEY = "reservas-demo-v1";
 // Para probar la app como si faltara supabase/jugadores-reserva.sql:
@@ -190,6 +213,22 @@ export function createDemoBackend() {
       const s = load();
       s.players = s.players.filter((p) => p.id !== id);
       s.bookings.forEach((b) => b.player_id === id && (b.player_id = null));
+      save(s);
+      return wait();
+    },
+    async socios() {
+      if (noSociosSql()) throw new Error(NO_SOCIOS);
+      const s = load();
+      if (!s.socios) {
+        s.socios = demoSocios();
+        save(s);
+      }
+      return wait(s.socios.map((x) => ({ ...x })));
+    },
+    async setInfoOptOut(id, value) {
+      const s = load();
+      const x = s.socios?.find((y) => y.id === id);
+      if (x && x.info_opt_out !== value) Object.assign(x, { info_opt_out: value, info_opt_out_at: new Date().toISOString(), info_opt_out_source: "club" });
       save(s);
       return wait();
     },

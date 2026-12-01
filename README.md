@@ -25,7 +25,15 @@ las cuentas con rol `admin` (Mily y Jordi), con la misma cuenta que la tienda.
 - **Día**: las pistas en columnas; tocar un hueco = reservar, tocar una reserva = editarla.
   Si en la reserva juegan más personas que el titular, sale "+3".
 - **Semana**: parrilla de 7 días en el ordenador; en el móvil, lista por día con su ocupación.
-- **Jugadores**: agenda con buscador; cada ficha tiene llamar, WhatsApp y su historial (próximas, anteriores y sin pagar).
+- **Jugadores → Socios** (`#/jugadores`, 01/12/2026): los socios que se dan de alta en la tienda
+  («Hazte socio»), con nivel A/B/C y disponibilidad. Filtros por nivel, día y franja, y buscador.
+  Cada socio: WhatsApp (mensaje editable con `{nombre}`; la frase de BAJA se añade sola si falta),
+  llamar y «Dar de baja» (cuando responde BAJA; se puede deshacer al momento). «Copiar teléfonos»
+  copia los de la lista filtrada en formato +34, sin quien no quiere información. Solo lo ven los
+  admins (RLS de `profiles`). Las columnas las crea `tienda-mes-malgrat/supabase/socios-jugadores.sql`;
+  sin ese SQL la pestaña lo avisa y lo demás sigue igual. Demo sin el SQL:
+  `localStorage.setItem("reservas-demo-sin-socios", "1")`. Prueba: `npm run test:socios`.
+- **Jugadores → Agenda** (`#/jugadores/agenda`): agenda con buscador; cada ficha tiene llamar, WhatsApp y su historial (próximas, anteriores y sin pagar).
 - **Ajustes**: nombre y estado de cada pista, horario y duración habitual de cada tipo.
 - Instalable en el móvil (Añadir a pantalla de inicio): `public/manifest.webmanifest` + `public/sw.js`
   (el service worker solo guarda la carcasa de la app; las reservas siempre van en directo).
